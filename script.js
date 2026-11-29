@@ -43,7 +43,7 @@
         ctx.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}
       ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillStyle='#8f1424';ctx.font='bold '+Math.round(W*.34)+'px Georgia,serif';ctx.fillText(d,W/2,H*.42);
-      ctx.fillStyle='#5a5d63';ctx.font='bold '+Math.round(W*.14)+'px "Trebuchet MS",sans-serif';ctx.fillText('Rasca!',W/2,H*.78);
+      ctx.fillStyle='#5a5d63';ctx.font='bold '+Math.round(W*.14)+'px "Trebuchet MS",sans-serif';ctx.fillText('Rasca',W/2,H*.78);
     }
     paint();
     function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
