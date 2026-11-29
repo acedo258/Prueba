@@ -7,25 +7,42 @@
     f.style.left=Math.random()*100+'%';f.style.fontSize=(8+Math.random()*14)+'px';
     f.style.animationDuration=(8+Math.random()*10)+'s';f.style.animationDelay=(-Math.random()*15)+'s';s.appendChild(f);}
 
-  // Garlanda de llums càlides
-  var colors=[['#ff4040','#b30f1a'],['#3dff7a','#0e8f3a'],['#ffd23f','#d48a00'],['#4db8ff','#1259c9'],['#ff4040','#b30f1a'],['#fff4d6','#e8c27a']];
-  function garland(){
-    var g=$('garland'),W=g.clientWidth,H=g.clientHeight,top=8,depth=H-30;
-    var swags=Math.max(2,Math.round(W/320));
+  // Garlanda de llums de Nadal (dibuixada en canvas perquè el mode fosc del mòbil no la canviï)
+  var colors=[[255,64,64],[61,255,122],[255,210,63],[77,184,255],[255,64,64],[255,244,214]];
+  var gl=$('garland'),gc=document.createElement('canvas'),gx=gc.getContext('2d');gl.appendChild(gc);
+  var bulbs=[],W,H,wire=[],still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setup(){
+    var dpr=window.devicePixelRatio||1;W=gl.clientWidth;H=gl.clientHeight;
+    gc.width=W*dpr;gc.height=H*dpr;gx.setTransform(dpr,0,0,dpr,0,0);
+    var top=8,depth=H-52,swags=Math.max(2,Math.round(W/320));
     var y=function(x){return top+depth*Math.abs(Math.sin(Math.PI*swags*x/W))};
-    var d='M0 '+y(0);for(var x=4;x<=W;x+=4)d+=' L'+x+' '+y(x).toFixed(1);
-    g.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="#1f5a2c" stroke-width="3"/></svg>';
-    var n=Math.max(12,Math.round(W/34));
-    for(var k=0;k<n;k++){
-      var bx=(k+.5)*W/n,c=colors[k%colors.length];
-      var b=document.createElement('span');b.className='bulb';
-      b.style.cssText='left:'+bx+'px;top:'+(y(bx)+3)+'px;--r:'+(k%2?8:-8)+'deg;--c:'+c[0]+';--c2:'+c[1]+
-        ';--g:'+c[0]+'cc;--g2:'+c[1]+'55;--d:'+(1.4+Math.random()*1.8).toFixed(2)+'s;--dl:'+(-Math.random()*3).toFixed(2)+'s';
-      g.appendChild(b);
+    wire=[];for(var x=0;x<=W+4;x+=4)wire.push([x,y(x)]);
+    var n=Math.max(12,Math.round(W/34));bulbs=[];
+    for(var k=0;k<n;k++){var bx=(k+.5)*W/n;
+      bulbs.push({x:bx,y:y(bx)+2,c:colors[k%colors.length],r:(k%2?1:-1)*.14,ph:Math.random()*6.3,sp:2+Math.random()*2.2})}
+  }
+  function rgba(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'}
+  function draw(t){
+    gx.clearRect(0,0,W,H);
+    gx.beginPath();gx.moveTo(wire[0][0],wire[0][1]);for(var i=1;i<wire.length;i++)gx.lineTo(wire[i][0],wire[i][1]);
+    gx.strokeStyle='#1f5a2c';gx.lineWidth=3;gx.stroke();
+    for(var k=0;k<bulbs.length;k++){
+      var b=bulbs[k],on=still?1:.3+.7*(.5+.5*Math.sin(t/1000*b.sp+b.ph));
+      gx.save();gx.translate(b.x,b.y);gx.rotate(b.r);
+      var gg=gx.createRadialGradient(0,13,0,0,13,26);
+      gg.addColorStop(0,rgba(b.c,.65*on));gg.addColorStop(1,rgba(b.c,0));
+      gx.fillStyle=gg;gx.beginPath();gx.arc(0,13,26,0,7);gx.fill();
+      var bg=gx.createRadialGradient(-2,10,1,0,13,11);
+      bg.addColorStop(0,'rgba(255,255,255,'+(.4+.5*on)+')');bg.addColorStop(.45,rgba(b.c,.45+.55*on));
+      bg.addColorStop(1,rgba(b.c.map(function(v){return Math.round(v*.55)}),.6+.4*on));
+      gx.fillStyle=bg;gx.beginPath();gx.ellipse(0,13,6.5,10.5,0,0,7);gx.fill();
+      gx.fillStyle='#1b4d26';gx.fillRect(-4.5,-1,9,6);
+      gx.restore();
     }
   }
-  garland();
-  var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(garland,150)});
+  function loop(t){draw(t);if(!still)requestAnimationFrame(loop)}
+  setup();requestAnimationFrame(loop);
+  var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){setup();if(still)draw(0)},150)});
 
   // Calendari amb rasca i guanya
   function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -43,7 +60,7 @@
         ctx.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}
       ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillStyle='#8f1424';ctx.font='bold '+Math.round(W*.34)+'px Georgia,serif';ctx.fillText(d,W/2,H*.42);
-      ctx.fillStyle='#5a5d63';ctx.font='bold '+Math.round(W*.14)+'px "Trebuchet MS",sans-serif';ctx.fillText('Rasca',W/2,H*.78);
+      ctx.fillStyle='#5a5d63';ctx.font='bold '+Math.round(W*.14)+'px "Trebuchet MS",sans-serif';ctx.fillText('Rasca!',W/2,H*.78);
     }
     paint();
     function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
