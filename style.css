@@ -1,35 +1,41 @@
 *{box-sizing:border-box}
-:root{--bg1:#0b1d3a;--bg2:#143b5c;--txt:#f6f1e7;--muted:#a9bdd1;--red:#d6283b;--green:#1f9d55;--gold:#f5c542;--card:rgba(255,255,255,.08)}
+:root{--bg1:#0b1d3a;--bg2:#143b5c;--txt:#f6f1e7;--muted:#a9bdd1;--red:#d6283b;--gold:#f5c542;--card:rgba(255,255,255,.08)}
 body{margin:0;min-height:100vh;color:var(--txt);font-family:"Trebuchet MS",system-ui,sans-serif;
  background:linear-gradient(180deg,var(--bg1),var(--bg2));background-color:#0b1d3a;overflow-x:hidden}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 .flake{position:absolute;top:-10px;color:#fff;opacity:.8;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(105vh) translateX(30px)}}
-main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:20px 14px 40px}
-h1{text-align:center;font-family:Georgia,serif;font-size:clamp(1.6rem,6vw,2.6rem);margin:6px 0 2px}
-.lights{text-align:center;letter-spacing:6px;font-size:1.1rem;animation:blink 2s infinite}
-@keyframes blink{50%{opacity:.5}}
-.sub{text-align:center;color:var(--muted);margin:8px 0 18px}
-.sub b{color:var(--gold)}
+
+/* Garlanda de llums */
+.garland{position:relative;z-index:2;height:78px;width:100%;pointer-events:none}
+.garland svg{position:absolute;inset:0;width:100%;height:100%}
+.bulb{position:absolute;border-radius:50%;transform:translate(-50%,-30%);
+ background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c) 55%,var(--c2) 100%);
+ box-shadow:0 0 10px 3px var(--g),0 0 26px 8px var(--g2);animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.1)}50%{opacity:.55;filter:brightness(.75)}}
+
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 14px 40px}
+h1{text-align:center;font-family:Georgia,serif;white-space:nowrap;font-size:clamp(1.5rem,8vw,2.8rem);margin:4px 0 22px;
+ text-shadow:0 0 18px #ffd27a55}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .day{aspect-ratio:1/1.05;border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
  background:var(--card);border:2px solid #fff3;overflow:hidden;position:relative}
 .day .n{font-family:Georgia,serif;font-size:clamp(1.5rem,7vw,2.3rem);font-weight:bold;color:var(--gold)}
 .day .w{font-size:clamp(.75rem,3.2vw,1rem);color:var(--muted);letter-spacing:2px;overflow-wrap:anywhere;margin-top:2px}
 .day.won{background:linear-gradient(160deg,var(--red),#8f1424);border-color:var(--gold);box-shadow:0 0 14px #f5c54266;animation:pop .6s both}
-.day.won .w{color:#fff;letter-spacing:0;font-weight:bold}
-.day.won::after{content:"🎁";position:absolute;top:3px;right:5px;font-size:.9rem}
+.day.won .w{letter-spacing:0;font-weight:bold;color:#fff3c4;animation:namelight 1.8s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes namelight{
+ 0%,100%{color:#fff3c4;text-shadow:0 0 6px #ffd27a,0 0 14px #ffb347}
+ 50%{color:#c9a46a;text-shadow:none}}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 #msg{text-align:center;color:var(--muted);font-size:.85rem;margin-top:14px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(6,1fr)}}
 
-/* Renos a los lados */
-.reno{position:absolute;top:8px;width:58px;z-index:2;pointer-events:none;user-select:none}
-.reno-izq{left:6px}
-.reno-der{right:6px;transform:scaleX(-1)}
-@media(max-width:1099px){.lights,h1,.sub{padding:0 52px}}
-@media(min-width:1100px){
- .reno{--w:min(230px,calc((100vw - 800px)/2));position:fixed;top:auto;bottom:16px;width:var(--w)}
- .reno-izq{left:calc(((100vw - 760px)/2 - var(--w))/2)}
- .reno-der{right:calc(((100vw - 760px)/2 - var(--w))/2)}
-}
+/* Rens que treuen el cap pels costats */
+.reno{position:fixed;bottom:-30px;width:88px;height:auto;z-index:3;pointer-events:none;user-select:none;transform-origin:50% 100%}
+.reno-izq{left:0;transform:translateX(-42%) rotate(32deg)}
+.reno-der{right:0;transform:translateX(42%) rotate(-32deg) scaleX(-1)}
+
+main{padding-bottom:130px}
+@media(min-width:900px){main{padding-bottom:40px}.reno{bottom:-4vh;width:clamp(110px,calc((100vw - 760px)*.36),290px)}}
+@media(prefers-reduced-motion:reduce){.bulb,.day.won .w{animation:none}}
